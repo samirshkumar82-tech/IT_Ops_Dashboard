@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1><i class="bi bi-person-badge"></i> PID (Privilege ID) Compliance</h1>
+        <p class="text-muted">Monitor privileged account management compliance</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4 mb-4">
+        <div class="card text-white bg-warning h-100">
+            <div class="card-body">
+                <h5 class="card-title"><span id="compliance-rate">0</span>%</h5>
+                <p class="card-text">Overall Compliance Rate</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title"><span id="total-accounts">0</span></h5>
+                <p class="card-text">Total Accounts</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title"><span id="privileged-accounts">0</span></h5>
+                <p class="card-text">Privileged Accounts</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-exclamation-triangle"></i> Compliance Issues</span>
+                <a href="/pid-compliance/accounts" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-people"></i> View All Accounts
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped" id="issues-table">
+                        <thead>
+                            <tr>
+                                <th>Account</th>
+                                <th>Issue</th>
+                                <th>Severity</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-people"></i> Account Overview
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped" id="accounts-table">
+                        <thead>
+                            <tr>
+                                <th>Account Name</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Last Login</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Load compliance data
+    fetch('/pid-compliance/api/compliance')
+        .then(response => response.json())
+        .then(data => {
+            // Update summary cards
+            document.getElementById('compliance-rate').textContent = data.overall_compliance;
+            document.getElementById('total-accounts').textContent = data.total_accounts;
+            document.getElementById('privileged-accounts').textContent = data.privileged_accounts;
+            
+            // Populate issues table
+            const tbody = document.querySelector('#issues-table tbody');
+            tbody.innerHTML = '';
+            
+            data.issues.forEach(issue => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${issue.account}</td>
+                    <td>${issue.issue}</td>
+                    <td><span class="badge bg-${getSeverityClass(issue.severity)}">${issue.severity}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="resolveIssue(${issue.id})">
+                            <i class="bi bi-check-circle"></i> Resolve
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        })
+        .catch(error => console.error('Error loading compliance data:', error));
+    
+    // Load accounts data
+    fetch('/pid-compliance/api/accounts')
+        .then(response => response.json())
+        .then(accounts => {
+            const tbody = document.querySelector('#accounts-table tbody');
+            tbody.innerHTML = '';
+            
+            accounts.forEach(account => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${account.name}</td>
+                    <td>${account.type}</td>
+                    <td><span class="badge bg-${account.status === 'Active' ? 'success' : 'secondary'}">${account.status}</span></td>
+                    <td>${account.last_login}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        })
+        .catch(error => console.error('Error loading accounts:', error));
+    
+    // Helper function for styling
+    function getSeverityClass(severity) {
+        switch(severity.toLowerCase()) {
+            case 'high': return 'danger';
+            case 'medium': return 'warning';
+            case 'low': return 'primary';
+            default: return 'secondary';
+        }
+    }
+    
+    // Resolve issue function
+    function resolveIssue(id) {
+        if (confirm('Are you sure you want to mark this issue as resolved?')) {
+            // In a real implementation, this would call an API to resolve the issue
+            alert(`Issue ID: ${id} marked as resolved`);
+        }
+    }
+</script>
+{% endblock %}

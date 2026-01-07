@@ -1,0 +1,23 @@
+{
+    "ServiceName": "it-ops-dashboard",
+    "SourceConfiguration": {
+        "ImageRepository": {
+            "ImageIdentifier": "563807404862.dkr.ecr.us-east-1.amazonaws.com/it-ops-dashboard-repo:latest",
+            "ImageConfiguration": {
+                "Port": "8080",
+                "RuntimeEnvironmentVariables": {
+                    "ENVIRONMENT": "production",
+                    "AWS_APPRUNNER_SERVICE": "it-ops-dashboard"
+                }
+            },
+            "ImageRepositoryType": "ECR"
+        },
+        "AutoDeploymentsEnabled": true
+    },
+    "HealthCheckConfiguration": {
+        "Protocol": "HTTP",
+        "Path": "/",
+        "HealthyThreshold": 2,
+        "UnhealthyThreshold": 10
+    }
+}

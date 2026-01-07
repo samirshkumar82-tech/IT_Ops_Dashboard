@@ -1,0 +1,15 @@
+# AWS App Runner configuration
+version: 1.0
+runtime: python3
+build:
+  commands:
+    build:
+      - pip install -r requirements.txt
+run:
+  runtime-version: '3.9'
+  command: gunicorn --bind 0.0.0.0:$PORT app:app
+  network:
+    port: 8080
+  env:
+    - name: ENV
+      value: production

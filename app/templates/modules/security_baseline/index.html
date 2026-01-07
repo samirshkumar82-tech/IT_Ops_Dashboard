@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1><i class="bi bi-lock"></i> Security Baseline Compliance</h1>
+        <p class="text-muted">Validate and enforce security baseline configurations</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title"><span id="compliance-rate">0</span>%</h5>
+                <p class="card-text">Overall Compliance Rate</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card text-white bg-success h-100">
+            <div class="card-body">
+                <h5 class="card-title"><span id="compliant-systems">0</span></h5>
+                <p class="card-text">Compliant Systems</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title"><span id="drifts-detected">0</span></h5>
+                <p class="card-text">Configuration Drifts</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-exclamation-circle"></i> Configuration Drifts</span>
+                <a href="/security-baseline/baselines" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-file-earmark-text"></i> Manage Baselines
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped" id="drifts-table">
+                        <thead>
+                            <tr>
+                                <th>System</th>
+                                <th>Baseline</th>
+                                <th>Drift Description</th>
+                                <th>Severity</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-bar-chart"></i> Compliance Trend
+            </div>
+            <div class="card-body">
+                <canvas id="complianceChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Load compliance data
+    fetch('/security-baseline/api/compliance')
+        .then(response => response.json())
+        .then(data => {
+            // Update summary cards
+            document.getElementById('compliance-rate').textContent = data.overall_compliance;
+            document.getElementById('compliant-systems').textContent = data.compliant_systems;
+            document.getElementById('drifts-detected').textContent = data.drifts_detected;
+            
+            // Initialize compliance chart (simplified)
+            const ctx = document.getElementById('complianceChart').getContext('2d');
+            const complianceChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Compliant', 'Non-Compliant'],
+                    datasets: [{
+                        data: [data.compliant_systems, data.total_systems - data.compliant_systems],
+                        backgroundColor: ['#28a745', '#dc3545']
+                    }]
+                },
+                options: {
+                    responsive: true
+                }
+            });
+        })
+        .catch(error => console.error('Error loading compliance data:', error));
+    
+    // Load drifts data
+    fetch('/security-baseline/api/drifts')
+        .then(response => response.json())
+        .then(drifts => {
+            const tbody = document.querySelector('#drifts-table tbody');
+            tbody.innerHTML = '';
+            
+            drifts.forEach(drift => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${drift.system}</td>
+                    <td>${drift.baseline}</td>
+                    <td>${drift.drift}</td>
+                    <td><span class="badge bg-${getSeverityClass(drift.severity)}">${drift.severity}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+        })
+        .catch(error => console.error('Error loading drifts:', error));
+    
+    // Helper function for styling
+    function getSeverityClass(severity) {
+        switch(severity.toLowerCase()) {
+            case 'high': return 'danger';
+            case 'medium': return 'warning';
+            case 'low': return 'primary';
+            default: return 'secondary';
+        }
+    }
+</script>
+{% endblock %}

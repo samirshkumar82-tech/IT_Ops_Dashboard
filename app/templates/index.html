@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="jumbotron bg-primary text-white p-5 rounded">
+            <h1 class="display-4"><i class="bi bi-speedometer2"></i> IT Operations Dashboard</h1>
+            <p class="lead">Centralized platform for managing inventory, patch compliance, vulnerability assessments, reboot schedules, privilege management, and security baselines.</p>
+            <hr class="my-4">
+            <p>Monitor and manage all aspects of your IT infrastructure from a single dashboard.</p>
+            <a class="btn btn-light btn-lg" href="/dashboard" role="button">View Dashboard</a>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-hdd-network text-primary"></i> Inventory Management</h5>
+                <p class="card-text">Dynamic scanning of all devices with centralized data collection for billing, CMDB sync, and monitoring validation.</p>
+                <a href="/inventory" class="btn btn-primary">Manage</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-patch-check text-success"></i> Patch Compliance</h5>
+                <p class="card-text">Track and report on patch compliance with integration to SCCM, PowerIB, and Power Platform.</p>
+                <a href="/patch-management" class="btn btn-success">Manage</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-shield-exclamation text-danger"></i> Vulnerability Management</h5>
+                <p class="card-text">Process and act on Qualys vulnerability reports to improve security posture.</p>
+                <a href="/vulnerability" class="btn btn-danger">Manage</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-arrow-repeat text-info"></i> Weekly Reboot</h5>
+                <p class="card-text">Automate pre-checks, reboot execution, and post-checks with patch activity integration.</p>
+                <a href="/reboot" class="btn btn-info">Manage</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-person-badge text-warning"></i> PID Compliance</h5>
+                <p class="card-text">Monitor privileged account management compliance and detect unauthorized access.</p>
+                <a href="/pid-compliance" class="btn btn-warning">Manage</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-lock text-secondary"></i> Security Baseline</h5>
+                <p class="card-text">Validate and enforce security baseline configurations across infrastructure.</p>
+                <a href="/security-baseline" class="btn btn-secondary">Manage</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

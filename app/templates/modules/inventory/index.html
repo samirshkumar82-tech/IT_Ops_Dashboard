@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1><i class="bi bi-hdd-network"></i> Inventory Management</h1>
+        <p class="text-muted">Dynamic scanning of all devices with centralized data collection</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-primary h-100">
+            <div class="card-body">
+                <h5 class="card-title"><span id="total-devices">0</span></h5>
+                <p class="card-text">Total Devices</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title"><span id="servers-count">0</span></h5>
+                <p class="card-text">Servers</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title"><span id="network-count">0</span></h5>
+                <p class="card-text">Network Devices</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title"><span id="storage-count">0</span></h5>
+                <p class="card-text">Storage Devices</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-search"></i> Device Discovery</span>
+                <button class="btn btn-primary btn-sm" id="start-scan">
+                    <i class="bi bi-play-circle"></i> Start Scan
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped" id="devices-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>IP Address</th>
+                                <th>Type</th>
+                                <th>OS</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Load devices data
+    fetch('/inventory/api/devices')
+        .then(response => response.json())
+        .then(devices => {
+            const tbody = document.querySelector('#devices-table tbody');
+            tbody.innerHTML = '';
+            
+            let servers = 0, network = 0, storage = 0;
+            
+            devices.forEach(device => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${device.name}</td>
+                    <td>${device.ip}</td>
+                    <td>${device.type}</td>
+                    <td>${device.os}</td>
+                    <td><span class="badge bg-${device.status === 'Online' ? 'success' : 'danger'}">${device.status}</span></td>
+                `;
+                tbody.appendChild(row);
+                
+                // Count device types
+                if (device.type === 'Server') servers++;
+                else if (device.type === 'Network') network++;
+                else if (device.type === 'Storage') storage++;
+            });
+            
+            // Update counters
+            document.getElementById('total-devices').textContent = devices.length;
+            document.getElementById('servers-count').textContent = servers;
+            document.getElementById('network-count').textContent = network;
+            document.getElementById('storage-count').textContent = storage;
+        })
+        .catch(error => console.error('Error loading devices:', error));
+    
+    // Start scan button
+    document.getElementById('start-scan').addEventListener('click', function() {
+        fetch('/inventory/api/scan/start', {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                alert('Scan initiated successfully!');
+            } else {
+                alert('Error initiating scan: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error initiating scan');
+        });
+    });
+</script>
+{% endblock %}

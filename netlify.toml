@@ -1,0 +1,12 @@
+# Note: Netlify is primarily for static sites
+# For Python Flask apps, consider using Render, Heroku, or other PaaS
+
+[build]
+  publish = "public/"
+  command = "pip install -r requirements.txt && pip install gunicorn"
+
+[dev]
+  command = "python run.py"
+  port = 5000
+  targetPort = 5000
+  framework = "#static"

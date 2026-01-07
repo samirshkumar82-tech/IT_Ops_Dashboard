@@ -1,0 +1,58 @@
+/* Custom styles for IT Operations Dashboard */
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.jumbotron {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+}
+
+.card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.navbar-brand {
+    font-weight: bold;
+}
+
+.dropdown-menu {
+    border-radius: 0;
+}
+
+.footer {
+    position: relative;
+    bottom: 0;
+    width: 100%;
+}
+
+.metric-card {
+    border-left: 4px solid #007bff;
+}
+
+.metric-card.bg-success {
+    border-left-color: #28a745;
+}
+
+.metric-card.bg-warning {
+    border-left-color: #ffc107;
+}
+
+.metric-card.bg-danger {
+    border-left-color: #dc3545;
+}
+
+.module-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+
+.btn-module {
+    width: 100%;
+    margin-top: 1rem;
+}
